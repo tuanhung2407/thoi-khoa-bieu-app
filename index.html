@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Schedule Pro</title>
+<style>
+:root {
+  --blue: #2563EB; --blue-light: #EFF6FF; --blue-mid: #BFDBFE;
+  --green: #16A34A; --green-light: #F0FDF4;
+  --orange: #EA580C; --orange-light: #FFF7ED;
+  --red: #DC2626; --red-light: #FEF2F2;
+  --purple: #7C3AED; --purple-light: #F5F3FF;
+  --yellow: #D97706; --yellow-light: #FFFBEB;
+  --cyan: #0891B2; --cyan-light: #ECFEFF;
+  --pink: #DB2777; --pink-light: #FDF2F8;
+  --gray-50:#F8FAFC; --gray-100:#F1F5F9; --gray-200:#E2E8F0;
+  --gray-300:#CBD5E1; --gray-400:#94A3B8; --gray-500:#64748B;
+  --gray-600:#475569; --gray-700:#334155; --gray-900:#0F172A;
+  --white:#FFFFFF;
+  --sidebar: 320px;
+  --header: 60px;
+  --subbar: 52px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--gray-50);color:var(--gray-900);height:100vh;overflow:hidden;display:flex;flex-direction:column;}
+
+/* HEADER */
+.header{height:var(--header);background:white;border-bottom:1px solid var(--gray-200);display:flex;align-items:center;padding:0 16px;gap:12px;flex-shrink:0;z-index:50;}
+.logo-wrap{display:flex;align-items:center;gap:8px;margin-right:8px;}
+.logo-icon{width:36px;height:36px;background:var(--blue);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+.logo-text{line-height:1.2;}
+.logo-title{font-size:15px;font-weight:700;color:var(--blue);}
+.logo-sub{font-size:10px;color:var(--gray-400);text-transform:uppercase;letter-spacing:.06em;}
+.streak{display:flex;align-items:center;gap:5px;background:#FFF7ED;border:1px solid #FED7AA;border-radius:20px;padding:4px 10px;font-size:12px;font-weight:600;color:var(--orange);}
+.nav-tabs{display:flex;gap:2px;margin-left:8px;}
+.nav-tab{padding:6px 14px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;color:var(--gray-500);border:none;background:none;display:flex;align-items:center;gap:5px;transition:all .15s;}
+.nav-tab:hover{background:var(--gray-100);color:var(--gray-700);}
+.nav-tab.active{background:var(--blue-light);color:var(--blue);font-weight:600;}
+.header-right{margin-left:auto;display:flex;align-items:center;gap:6px;}
+.icon-btn{width:34px;height:34px;border-radius:8px;border:1px solid var(--gray-200);background:white;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;transition:all .15s;color:var(--gray-600);}
+.icon-btn:hover{background:var(--gray-100);}
+.btn-save{padding:7px 14px;background:#F0FDF4;border:1px solid #BBF7D0;color:var(--green);border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;}
+.btn-login{padding:7px 14px;background:var(--blue);border:none;color:white;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:5px;}
+.btn-logout{padding:7px 14px;background:var(--red-light);border:1px solid #FECACA;color:var(--red);border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;}
+
+/* SUBBAR */
+.subbar{height:var(--subbar);background:white;border-bottom:1px solid var(--gray-200);display:flex;align-items:center;padding:0 16px;gap:10px;flex-shrink:0;}
+.search-box{display:flex;align-items:center;gap:8px;background:var(--gray-100);border:1px solid var(--gray-200);border-radius:8px;padding:6px 12px;width:220px;}
+.search-box input{border:none;background:none;font-size:13px;color:var(--gray-700);outline:none;width:100%;}
+.search-box input::placeholder{color:var(--gray-400);}
+.templates-label{font-size:12px;color:var(--gray-500);font-weight:500;white-space:nowrap;}
+.tpl-chip{padding:4px 12px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--gray-200);background:white;color:var(--gray-600);transition:all .15s;}
+.tpl-chip:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-light);}
+.tip{margin-left:auto;font-size:12px;color:var(--gray-400);display:flex;align-items:center;gap:4px;}
+
+/* BODY */
+.body-wrap{flex:1;display:flex;overflow:hidden;}
+
+/* MAIN SCHEDULE */
+.main-area{flex:1;overflow:auto;display:flex;flex-direction:column;}
+
+/* WEEK HEADER */
+.week-header{display:grid;grid-template-columns:64px repeat(7,1fr);background:white;border-bottom:2px solid var(--gray-200);position:sticky;top:0;z-index:10;}
+.wh-time{padding:10px 0;text-align:center;font-size:11px;color:var(--gray-400);}
+.wh-day{padding:10px 4px;text-align:center;border-left:1px solid var(--gray-100);}
+.wh-day-name{font-size:11px;font-weight:600;color:var(--gray-500);text-transform:uppercase;letter-spacing:.05em;}
+.wh-day-num{font-size:22px;font-weight:700;color:var(--gray-900);line-height:1.1;}
+.wh-day-num.today{background:var(--blue);color:white;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:16px;}
+
+/* TIME GRID */
+.time-grid{flex:1;display:grid;grid-template-columns:64px repeat(7,1fr);min-height:600px;}
+.time-col{display:flex;flex-direction:column;}
+.time-slot-label{height:60px;display:flex;align-items:flex-start;justify-content:flex-end;padding:8px 8px 0 0;font-size:11px;color:var(--gray-400);font-weight:500;}
+.day-col{border-left:1px solid var(--gray-100);display:flex;flex-direction:column;position:relative;}
+.day-slot{height:60px;border-bottom:1px solid var(--gray-100);cursor:pointer;transition:background .1s;position:relative;}
+.day-slot:hover{background:var(--blue-light);}
+.day-slot.half{border-bottom:1px dashed var(--gray-200);}
+.now-line{position:absolute;left:0;right:0;height:2px;background:var(--red);z-index:5;pointer-events:none;}
+.now-line::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--red);position:absolute;left:-4px;top:-3px;}
+
+/* EVENT CARDS */
+.event-card{position:absolute;left:2px;right:2px;border-radius:6px;padding:4px 7px;cursor:pointer;overflow:hidden;z-index:3;transition:transform .1s,box-shadow .1s;border-left:3px solid;}
+.event-card:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.12);}
+.event-card .ec-name{font-size:12px;font-weight:700;line-height:1.3;}
+.event-card .ec-time{font-size:10px;opacity:.75;margin-top:2px;}
+.event-card .ec-meta{font-size:10px;opacity:.7;margin-top:1px;}
+.event-card .ec-del{position:absolute;top:3px;right:4px;background:rgba(0,0,0,.1);border:none;border-radius:3px;width:16px;height:16px;cursor:pointer;font-size:10px;display:none;color:inherit;line-height:1;}
+.event-card:hover .ec-del{display:flex;align-items:center;justify-content:center;}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar);min-width:var(--sidebar);background:white;border-left:1px solid var(--gray-200);overflow-y:auto;flex-shrink:0;}
+.sidebar-section{border-bottom:1px solid var(--gray-100);}
+.sidebar-section-header{padding:14px 16px 10px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;}
+.sidebar-section-title{font-size:13px;font-weight:700;color:var(--gray-700);display:flex;align-items:center;gap:7px;}
+.sidebar-section-badge{font-size:11px;padding:2px 8px;border-radius:10px;font-weight:500;}
+.sidebar-collapse{font-size:13px;color:var(--gray-400);transition:transform .2s;}
+.sidebar-body{padding:0 16px 14px;}
+
+/* FORM */
+.form-lbl{font-size:10px;font-weight:700;color:var(--gray-500);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px;margin-top:12px;}
+.form-input{width:100%;padding:8px 11px;border:1px solid var(--gray-200);border-radius:7px;font-size:13px;color:var(--gray-900);outline:none;transition:border-color .15s;font-family:inherit;}
+.form-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-light);}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.select-wrap{position:relative;}
+.form-select{width:100%;padding:8px 28px 8px 11px;border:1px solid var(--gray-200);border-radius:7px;font-size:13px;color:var(--gray-900);outline:none;appearance:none;cursor:pointer;background:white;font-family:inherit;}
+.form-select:focus{border-color:var(--blue);}
+.select-arrow{position:absolute;right:8px;top:50%;transform:translateY(-50%);pointer-events:none;font-size:11px;color:var(--gray-400);}
+.color-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;}
+.c-dot{width:22px;height:22px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:transform .1s;}
+.c-dot:hover{transform:scale(1.2);}
+.c-dot.sel{border-color:var(--gray-900);transform:scale(1.15);}
+.btn-add-main{width:100%;padding:10px;background:var(--blue);color:white;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:6px;transition:background .15s;}
+.btn-add-main:hover{background:#1D4ED8;}
+.target-badge{font-size:11px;padding:3px 8px;border-radius:10px;background:var(--gray-100);color:var(--gray-500);}
+
+/* POMODORO */
+.pomodoro-body{padding:0 16px 14px;text-align:center;}
+.pomo-display{font-size:36px;font-weight:800;color:var(--gray-900);letter-spacing:.02em;margin:8px 0 4px;}
+.pomo-label{font-size:11px;color:var(--gray-400);margin-bottom:12px;}
+.pomo-controls{display:flex;justify-content:center;gap:8px;}
+.pomo-btn{padding:7px 18px;border-radius:8px;border:1px solid var(--gray-200);font-size:13px;font-weight:600;cursor:pointer;background:white;color:var(--gray-700);transition:all .15s;}
+.pomo-btn.start{background:var(--red);color:white;border-color:var(--red);}
+.pomo-btn.start:hover{background:#B91C1C;}
+.pomo-sessions{margin-top:10px;display:flex;justify-content:center;gap:5px;}
+.pomo-dot{width:10px;height:10px;border-radius:50%;background:var(--gray-200);}
+.pomo-dot.done{background:var(--red);}
+
+/* NOTES */
+.notes-textarea{width:100%;min-height:80px;padding:8px 11px;border:1px solid var(--gray-200);border-radius:7px;font-size:13px;resize:none;outline:none;font-family:inherit;color:var(--gray-700);}
+.notes-textarea:focus{border-color:var(--blue);}
+.notes-save{padding:6px 14px;background:var(--yellow-light);border:1px solid #FDE68A;color:var(--yellow);border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;margin-top:6px;}
+
+/* CATEGORY MANAGER */
+.cat-item{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--gray-100);}
+.cat-dot{width:12px;height:12px;border-radius:3px;flex-shrink:0;}
+.cat-name{flex:1;font-size:13px;color:var(--gray-700);}
+.cat-count{font-size:11px;color:var(--gray-400);}
+
+/* STATS VIEW */
+.stats-view{display:none;flex:1;overflow:auto;padding:20px;gap:16px;flex-direction:column;}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.stat-box{background:white;border-radius:12px;padding:18px;border:1px solid var(--gray-200);text-align:center;}
+.stat-num{font-size:32px;font-weight:800;line-height:1;}
+.stat-lbl{font-size:12px;color:var(--gray-400);margin-top:4px;}
+.bar-chart{background:white;border-radius:12px;padding:18px;border:1px solid var(--gray-200);}
+.bar-title{font-size:14px;font-weight:700;color:var(--gray-700);margin-bottom:14px;}
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.bar-label{width:70px;font-size:12px;color:var(--gray-500);text-align:right;}
+.bar-track{flex:1;height:14px;background:var(--gray-100);border-radius:7px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:7px;transition:width .5s;}
+.bar-val{width:30px;font-size:12px;color:var(--gray-500);}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(12px);background:var(--gray-900);color:white;padding:10px 20px;border-radius:10px;font-size:13px;font-weight:500;opacity:0;transition:all .25s;pointer-events:none;z-index:9999;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;z-index:999;padding:20px;}
+.modal-overlay.open{display:flex;}
+.modal{background:white;border-radius:14px;width:100%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,.15);overflow:hidden;}
+.modal-head{padding:16px 18px;border-bottom:1px solid var(--gray-100);display:flex;align-items:center;justify-content:space-between;}
+.modal-title{font-size:15px;font-weight:700;}
+.modal-close{width:28px;height:28px;border-radius:6px;border:none;background:var(--gray-100);cursor:pointer;font-size:15px;}
+.modal-body{padding:18px;}
+.modal-foot{padding:12px 18px;border-top:1px solid var(--gray-100);display:flex;gap:8px;justify-content:flex-end;}
+.mbtn{padding:7px 16px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid var(--gray-200);background:white;color:var(--gray-700);}
+.mbtn.primary{background:var(--blue);color:white;border-color:var(--blue);}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--gray-200);border-radius:3px;}
+
+/* MUSIC */
+.music-chip{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid var(--gray-200);background:white;color:var(--gray-600);transition:all .15s;}
+.music-chip:hover{border-color:var(--blue);color:var(--blue);}
+.music-chip.active{background:var(--blue);color:white;border-color:var(--blue);}
+@keyframes viz{from{height:4px}to{height:18px}}
+
+/* PRINT */
+@media print{
+  .header,.subbar,.sidebar,.icon-btn,.btn-login,.btn-save{display:none!important;}
+  body{overflow:visible;}
+  .body-wrap,.main-area{overflow:visible;}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo-wrap">
+    <div class="logo-icon">📅</div>
+    <div class="logo-text">
+      <div class="logo-title">Smart Schedule Pro</div>
+      <div class="logo-sub">Thời khóa biểu thế hệ mới</div>
+    </div>
+  </div>
+  <div class="streak">🔥 <span id="streak-num">0</span> ngày</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchView('week',this)">⊞ Tuần</button>
+    <button class="nav-tab" onclick="switchView('day',this)">☀ Ngày</button>
+    <button class="nav-tab" onclick="switchView('stats',this)">📊 Thống kê</button>
+    <button class="nav-tab" onclick="switchView('remind',this)">🔔 Nhắc nhở</button>
+  </div>
+  <div class="header-right">
+    <button class="icon-btn" title="Hoàn tác" onclick="undo()">↩</button>
+    <button class="icon-btn" title="Làm lại" onclick="redo()">↪</button>
+    <button class="icon-btn" title="Chia sẻ" onclick="shareSchedule()">⇧</button>
+    <button class="icon-btn" title="Nhập dữ liệu" onclick="importData()">⬆</button>
+    <button class="icon-btn" title="Xuất dữ liệu" onclick="exportData()">⬇</button>
+    <button class="icon-btn" title="Xóa tất cả" onclick="clearAll()">🗑</button>
+    <button class="icon-btn" title="Dark mode" onclick="toggleDark()">🌙</button>
+    <button class="btn-save" onclick="saveSnapshot()">📷 Lưu Ảnh</button>
+    <button id="nut-dang-nhap" class="btn-login"> 🔵 Đăng nhập Gmail</button>
+    <div id="vung-thong-tin" style="display: none;">
+    <span id="ten-nguoi-dung" style="font-weight: bold; margin-right: 10px;"></span>
+    <button id="nut-dang-xuat" class="btn-logout">Đăng xuất</button>
+</div>
+</div>
+</div>
+
+<!-- SUBBAR -->
+<div class="subbar">
+  <div class="search-box">
+    <span style="font-size:14px;color:var(--gray-400);">🔍</span>
+    <input type="text" placeholder="Tìm kiếm nhanh môn học..." id="search-input" oninput="filterEvents()">
+  </div>
+  <span class="templates-label">Mẫu có sẵn:</span>
+  <button class="tpl-chip" onclick="loadTemplate('student')">🎓 Học sinh</button>
+  <button class="tpl-chip" onclick="loadTemplate('dev')">💻 Lập trình</button>
+  <button class="tpl-chip" onclick="loadTemplate('fitness')">🏋 Fitness</button>
+  <button class="tpl-chip" onclick="loadTemplate('clear')">✕ Xóa mẫu</button>
+  <div class="tip">💡 Mẹo: Kéo thả để đổi thời gian, bấm "+ Thêm" để tạo nhanh!</div>
+</div>
+
+<!-- BODY -->
+<div class="body-wrap">
+
+  <!-- MAIN WEEK VIEW -->
+  <div class="main-area" id="view-week">
+    <div class="week-header" id="week-header"></div>
+    <div class="time-grid" id="time-grid"></div>
+  </div>
+
+  <!-- DAY VIEW -->
+  <div class="main-area" id="view-day" style="display:none;padding:20px;">
+    <div style="font-size:18px;font-weight:700;color:var(--gray-700);margin-bottom:16px;" id="day-view-title">Hôm nay</div>
+    <div id="day-event-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </div>
+
+  <!-- STATS VIEW -->
+  <div class="stats-view" id="view-stats">
+    <div class="stats-grid" id="stats-grid"></div>
+    <div class="bar-chart" id="bar-chart-day">
+      <div class="bar-title">Số hoạt động theo ngày</div>
+      <div id="bar-day-rows"></div>
+    </div>
+    <div class="bar-chart" id="bar-chart-cat">
+      <div class="bar-title">Phân bổ theo danh mục</div>
+      <div id="bar-cat-rows"></div>
+    </div>
+  </div>
+
+  <!-- REMIND VIEW -->
+  <div class="main-area" id="view-remind" style="display:none;padding:20px;">
+    <div style="font-size:16px;font-weight:700;margin-bottom:14px;color:var(--gray-700);">🔔 Nhắc nhở sắp tới</div>
+    <div id="remind-list"></div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+
+    <!-- ADD ACTIVITY -->
+    <div class="sidebar-section">
+      <div class="sidebar-section-header" onclick="toggleSection('add')">
+        <div class="sidebar-section-title">📅 Thêm hoạt động <span class="target-badge" id="add-target-badge">Chưa chọn ô</span></div>
+        <span class="sidebar-collapse" id="sec-add-arrow">▾</span>
+      </div>
+      <div class="sidebar-body" id="sec-add-body">
+        <div class="form-lbl">Tên hoạt động *</div>
+        <input class="form-input" id="f-name" placeholder="Vd: Kỹ thuật số, Thể dục...">
+        <div class="form-lbl">Thời gian cụ thể</div>
+        <input class="form-input" id="f-time" placeholder="Vd: 07h30 – 09h00">
+        <div class="row2">
+          <div>
+            <div class="form-lbl">Biểu tượng</div>
+            <div class="select-wrap">
+              <select class="form-select" id="f-icon">
+                <option>💻 Máy tính</option><option>📖 Học bài</option><option>🏋 Thể dục</option>
+                <option>🎵 Âm nhạc</option><option>🎨 Nghệ thuật</option><option>🍽 Ăn uống</option>
+                <option>😴 Nghỉ ngơi</option><option>📝 Bài tập</option><option>🔬 Thí nghiệm</option>
+                <option>🚀 Dự án</option><option>👥 Nhóm</option><option>🌐 Ngoại ngữ</option>
+              </select>
+              <span class="select-arrow">▾</span>
+            </div>
+          </div>
+          <div>
+            <div class="form-lbl">Danh mục</div>
+            <div class="select-wrap">
+              <select class="form-select" id="f-cat">
+                <option value="">-- Chọn --</option>
+                <option value="hocbai">Học bài</option>
+                <option value="theducthe">Thể dục</option>
+                <option value="giaitri">Giải trí</option>
+                <option value="congviec">Công việc</option>
+                <option value="canhan">Cá nhân</option>
+              </select>
+              <span class="select-arrow">▾</span>
+            </div>
+          </div>
+        </div>
+        <div class="form-lbl">Ghi chú thêm</div>
+        <input class="form-input" id="f-note" placeholder="Phòng học, tên GV...">
+        <div class="form-lbl">Chọn nhanh màu danh mục</div>
+        <div class="color-row" id="color-row"></div>
+        <button class="btn-add-main" onclick="addEvent()">＋ Thêm Vào Lịch Trình</button>
+      </div>
+    </div>
+
+    <!-- POMODORO -->
+    <div class="sidebar-section">
+      <div class="sidebar-section-header" onclick="toggleSection('pomo')">
+        <div class="sidebar-section-title">🍅 Tập trung Pomodoro <span class="sidebar-section-badge" style="background:#FEE2E2;color:#DC2626;">HỌC BÀI</span></div>
+        <span class="sidebar-collapse" id="sec-pomo-arrow">▾</span>
+      </div>
+      <div class="pomodoro-body" id="sec-pomo-body">
+        <div class="pomo-display" id="pomo-display">25:00</div>
+        <div class="pomo-label" id="pomo-label">Sẵn sàng tập trung</div>
+        <div class="pomo-controls">
+          <button class="pomo-btn start" id="pomo-btn" onclick="togglePomo()">▶ Bắt đầu</button>
+          <button class="pomo-btn" onclick="resetPomo()">↺ Đặt lại</button>
+        </div>
+        <div class="pomo-sessions" id="pomo-sessions">
+          <div class="pomo-dot"></div><div class="pomo-dot"></div><div class="pomo-dot"></div><div class="pomo-dot"></div>
+        </div>
+        <!-- MUSIC PLAYER -->
+        <div style="margin-top:14px;border-top:1px solid var(--gray-100);padding-top:12px;">
+          <div style="font-size:11px;font-weight:700;color:var(--gray-500);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;">🎵 Nhạc tập trung</div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;" id="music-chips">
+            <button class="music-chip active" data-type="lofi" onclick="selectMusic('lofi',this)">☕ Lo-fi</button>
+            <button class="music-chip" data-type="nature" onclick="selectMusic('nature',this)">🌿 Thiên nhiên</button>
+            <button class="music-chip" data-type="rain" onclick="selectMusic('rain',this)">🌧 Mưa rơi</button>
+            <button class="music-chip" data-type="white" onclick="selectMusic('white',this)">🌀 White noise</button>
+          </div>
+          <div style="background:var(--gray-50);border:1px solid var(--gray-200);border-radius:10px;padding:10px 12px;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+              <div id="music-icon" style="font-size:22px;">☕</div>
+              <div style="flex:1;min-width:0;">
+                <div id="music-name" style="font-size:13px;font-weight:700;color:var(--gray-800);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Lo-fi Hip Hop – Study Beats</div>
+                <div id="music-sub" style="font-size:11px;color:var(--gray-400);">Nhạc nền học bài nhẹ nhàng</div>
+              </div>
+              <button id="music-play-btn" onclick="toggleMusic()" style="width:34px;height:34px;border-radius:50%;border:none;background:var(--blue);color:white;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;">▶</button>
+            </div>
+            <!-- visualizer bars -->
+            <div id="music-viz" style="display:none;justify-content:center;align-items:flex-end;gap:2px;height:20px;margin-bottom:6px;">
+              <div class="viz-bar" style="width:3px;background:var(--blue);border-radius:2px;animation:viz 0.6s ease-in-out infinite alternate;animation-delay:0s"></div>
+              <div class="viz-bar" style="width:3px;background:var(--blue);border-radius:2px;animation:viz 0.6s ease-in-out infinite alternate;animation-delay:0.1s"></div>
+              <div class="viz-bar" style="width:3px;background:var(--blue);border-radius:2px;animation:viz 0.6s ease-in-out infinite alternate;animation-delay:0.2s"></div>
+              <div class="viz-bar" style="width:3px;background:var(--blue);border-radius:2px;animation:viz 0.6s ease-in-out infinite alternate;animation-delay:0.3s"></div>
+              <div class="viz-bar" style="width:3px;background:var(--blue);border-radius:2px;animation:viz 0.6s ease-in-out infinite alternate;animation-delay:0.15s"></div>
+              <div class="viz-bar" style="width:3px;background:var(--blue);border-radius:2px;animation:viz 0.6s ease-in-out infinite alternate;animation-delay:0.05s"></div>
+              <div class="viz-bar" style="width:3px;background:var(--blue);border-radius:2px;animation:viz 0.6s ease-in-out infinite alternate;animation-delay:0.25s"></div>
+              <div class="viz-bar" style="width:3px;background:var(--blue);border-radius:2px;animation:viz 0.6s ease-in-out infinite alternate;animation-delay:0.35s"></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-size:10px;color:var(--gray-400);">Âm lượng</span>
+              <input type="range" id="music-vol" min="0" max="100" value="60" style="flex:1;accent-color:var(--blue);" oninput="setVolume(this.value)">
+              <span id="vol-label" style="font-size:11px;color:var(--gray-500);min-width:28px;">60%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUICK NOTE -->
+    <div class="sidebar-section">
+      <div class="sidebar-section-header" onclick="toggleSection('note')">
+        <div class="sidebar-section-title">📝 Ghi chú nhanh (Nháp) <span style="font-size:11px;color:var(--gray-400);margin-left:4px;">Tự lưu</span></div>
+        <span class="sidebar-collapse" id="sec-note-arrow">▾</span>
+      </div>
+      <div class="sidebar-body" id="sec-note-body">
+        <textarea class="notes-textarea" id="quick-note" placeholder="Ghi nhanh vào đây... tự động lưu khi bạn gõ.&#10;&#10;VD: Nộp bài tập tuần tới, ôn thi chương 3..."></textarea>
+        <div style="font-size:11px;color:var(--gray-400);margin-top:4px;" id="note-saved-label">Tự động lưu ✓</div>
+      </div>
+    </div>
+
+    <!-- CATEGORY MANAGER -->
+    <div class="sidebar-section">
+      <div class="sidebar-section-header" onclick="toggleSection('cat')">
+        <div class="sidebar-section-title">🎨 Quản lý danh mục màu</div>
+        <span class="sidebar-collapse" id="sec-cat-arrow">▾</span>
+      </div>
+      <div class="sidebar-body" id="sec-cat-body" style="display:none;">
+        <div id="cat-list"></div>
+        <button class="pomo-btn" style="margin-top:10px;width:100%;" onclick="openAddCat()">＋ Thêm danh mục</button>
+      </div>
+    </div>
+
+    <!-- TIME FRAME -->
+    <div class="sidebar-section">
+      <div class="sidebar-section-header" onclick="toggleSection('frame')">
+        <div class="sidebar-section-title">🕐 Khung giờ biểu</div>
+        <span class="sidebar-collapse" id="sec-frame-arrow">▾</span>
+      </div>
+      <div class="sidebar-body" id="sec-frame-body" style="display:none;">
+        <div style="font-size:12px;color:var(--gray-500);line-height:1.8;">
+          ⏰ Sáng: 07:00 – 12:00<br>
+          🌤 Chiều: 12:30 – 17:30<br>
+          🌙 Tối: 18:00 – 22:00<br><br>
+          <span style="color:var(--gray-400);font-size:11px;">Mỗi ô = 1 giờ. Nhấn ô để thêm hoạt động.</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /sidebar -->
+</div><!-- /body-wrap -->
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title" id="modal-title">Sửa hoạt động</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-foot" id="modal-foot"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ====== DATA ======
+const DAYS = ['CN','T2','T3','T4','T5','T6','T7'];
+const DAY_FULL = ['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'];
+const HOURS = Array.from({length:16},(_,i)=>i+6); // 6:00 - 21:00
+
+const COLORS_DEF = [
+  {id:'blue',  hex:'#3B82F6', bg:'#DBEAFE', text:'#1E3A8A', name:'Xanh dương'},
+  {id:'green', hex:'#22C55E', bg:'#DCFCE7', text:'#14532D', name:'Xanh lá'},
+  {id:'orange',hex:'#F97316', bg:'#FFEDD5', text:'#7C2D12', name:'Cam'},
+  {id:'red',   hex:'#EF4444', bg:'#FEE2E2', text:'#7F1D1D', name:'Đỏ'},
+  {id:'purple',hex:'#A855F7', bg:'#F3E8FF', text:'#4C1D95', name:'Tím'},
+  {id:'yellow',hex:'#EAB308', bg:'#FEF9C3', text:'#713F12', name:'Vàng'},
+  {id:'cyan',  hex:'#06B6D4', bg:'#CFFAFE', text:'#164E63', name:'Lam'},
+  {id:'pink',  hex:'#EC4899', bg:'#FCE7F3', text:'#831843', name:'Hồng'},
+  {id:'teal',  hex:'#14B8A6', bg:'#CCFBF1', text:'#134E4A', name:'Ngọc'},
+  {id:'indigo',hex:'#6366F1', bg:'#E0E7FF', text:'#312E81', name:'Chàm'},
+];
+
+let events = JSON.parse(localStorage.getItem('ssp_events') || '[]');
+let selectedColor = 0;
+let selectedCell = null; // {day, hour}
+let pomoInterval = null;
+let pomoSeconds = 25*60;
+let pomoRunning = false;
+let pomoSession = 0;
+let history = [JSON.stringify(events)];
+let historyIdx = 0;
+let sectionStates = {add:true,pomo:true,note:true,cat:false,frame:false};
+
+const CAT_MAP = {
+  hocbai:{label:'Học bài',colorId:'blue'},
+  theducthe:{label:'Thể dục',colorId:'green'},
+  giaitri:{label:'Giải trí',colorId:'purple'},
+  congviec:{label:'Công việc',colorId:'orange'},
+  canhan:{label:'Cá nhân',colorId:'teal'},
+};
+
+// ====== INIT ======
+function init(){
+  buildWeekHeader();
+  buildGrid();
+  renderColors();
+  renderCatList();
+  renderAllEvents();
+  renderStats();
+  updateStreak();
+  loadNote();
+  document.getElementById('quick-note').addEventListener('input', ()=>{
+    localStorage.setItem('ssp_note', document.getElementById('quick-note').value);
+    document.getElementById('note-saved-label').textContent = 'Đã lưu ✓';
+  });
+  document.addEventListener('keydown', e => {
+    if(e.key==='Escape') closeModal();
+    if((e.ctrlKey||e.metaKey)&&e.key==='z') undo();
+    if((e.ctrlKey||e.metaKey)&&e.key==='y') redo();
+  });
+  setNowLine();
+  setInterval(setNowLine, 60000);
+}
+
+// ====== WEEK HEADER ======
+function buildWeekHeader(){
+  const now = new Date();
+  const dayOfWeek = now.getDay();
+  const monday = new Date(now); monday.setDate(now.getDate() - (dayOfWeek===0?6:dayOfWeek-1));
+  const header = document.getElementById('week-header');
+  header.innerHTML = '<div class="wh-time"></div>';
+  for(let d=0;d<7;d++){
+    const date = new Date(monday); date.setDate(monday.getDate()+d);
+    const isToday = date.toDateString()===now.toDateString();
+    const numEl = isToday ? `<div class="wh-day-num today">${date.getDate()}</div>` : `<div class="wh-day-num">${date.getDate()}</div>`;
+    header.innerHTML += `<div class="wh-day"><div class="wh-day-name">${DAYS[(d+1)%7]}</div>${numEl}</div>`;
+  }
+}
+
+// ====== BUILD GRID ======
+function buildGrid(){
+  const grid = document.getElementById('time-grid');
+  grid.innerHTML='';
+  // time labels col
+  const timeCol = document.createElement('div');
+  timeCol.className='time-col';
+  HOURS.forEach(h=>{
+    const lbl=document.createElement('div');
+    lbl.className='time-slot-label';
+    lbl.textContent=h+':00';
+    timeCol.appendChild(lbl);
+  });
+  grid.appendChild(timeCol);
+  // day cols
+  for(let d=0;d<7;d++){
+    const col=document.createElement('div');
+    col.className='day-col';
+    col.id='day-col-'+d;
+    HOURS.forEach(h=>{
+      const slot=document.createElement('div');
+      slot.className='day-slot';
+      slot.dataset.day=d; slot.dataset.hour=h;
+      slot.onclick=(e)=>{ if(e.target===slot||e.target.classList.contains('day-slot')){clickCell(d,h);} };
+      col.appendChild(slot);
+    });
+    grid.appendChild(col);
+  }
+}
+
+// ====== CLICK CELL ======
+function clickCell(day,hour){
+  selectedCell={day,hour};
+  const dayName = DAY_FULL[(day+1)%7];
+  document.getElementById('add-target-badge').textContent = `${dayName} ${hour}:00`;
+  document.getElementById('f-name').focus();
+  showToast(`Đã chọn ${dayName} ${hour}:00 — Điền thông tin rồi bấm Thêm!`);
+}
+
+// ====== RENDER ALL EVENTS ======
+function renderAllEvents(){
+  // Clear existing cards
+  document.querySelectorAll('.event-card').forEach(e=>e.remove());
+  document.querySelectorAll('.now-line').forEach(e=>e.remove());
+  const q = document.getElementById('search-input').value.toLowerCase();
+  events.forEach((ev,idx)=>{
+    if(q && !ev.name.toLowerCase().includes(q) && !(ev.note||'').toLowerCase().includes(q)) return;
+    renderEvent(ev,idx);
+  });
+  setNowLine();
+}
+
+function renderEvent(ev,idx){
+  const col = document.getElementById('day-col-'+ev.day);
+  if(!col) return;
+  const c = COLORS_DEF[ev.colorIdx]||COLORS_DEF[0];
+  const card = document.createElement('div');
+  card.className='event-card';
+  card.style.cssText=`background:${c.bg};border-left-color:${c.hex};color:${c.text};top:${(ev.hour-6)*60}px;min-height:54px;`;
+  card.draggable=true;
+  card.dataset.idx=idx;
+  const icon = (ev.icon||'📅').split(' ')[0];
+  card.innerHTML=`
+    <div class="ec-name">${icon} ${ev.name}</div>
+    ${ev.time?`<div class="ec-time">🕐 ${ev.time}</div>`:''}
+    ${ev.note?`<div class="ec-meta">📍 ${ev.note}</div>`:''}
+    <button class="ec-del" onclick="deleteEvent(${idx})">✕</button>`;
+  card.onclick=(e)=>{ if(!e.target.classList.contains('ec-del')) openEditModal(idx); };
+  // drag
+  card.addEventListener('dragstart',e=>{ e.dataTransfer.setData('idx',idx); });
+  col.appendChild(card);
+}
+
+// ====== ADD EVENT ======
+function addEvent(){
+  const name = document.getElementById('f-name').value.trim();
+  if(!name){ showToast('Vui lòng nhập tên hoạt động!'); document.getElementById('f-name').focus(); return; }
+  const day = selectedCell ? selectedCell.day : 1;
+  const hour = selectedCell ? selectedCell.hour : 7;
+  const ev = {
+    name, day, hour,
+    time: document.getElementById('f-time').value.trim(),
+    icon: document.getElementById('f-icon').value,
+    cat: document.getElementById('f-cat').value,
+    note: document.getElementById('f-note').value.trim(),
+    colorIdx: selectedColor,
+    id: Date.now()
+  };
+  pushHistory();
+  events.push(ev);
+  saveData();
+  renderAllEvents();
+  renderStats();
+  document.getElementById('f-name').value='';
+  document.getElementById('f-time').value='';
+  document.getElementById('f-note').value='';
+  showToast('✓ Đã thêm: ' + name);
+  updateStreak();
+}
+
+// ====== EDIT MODAL ======
+function openEditModal(idx){
+  const ev = events[idx];
+  const c = COLORS_DEF.map((c,i)=>`<div class="c-dot${i===ev.colorIdx?' sel':''}" style="background:${c.hex}" onclick="editColor(${i},this)"></div>`).join('');
+  document.getElementById('modal-title').textContent='Sửa hoạt động';
+  document.getElementById('modal-body').innerHTML=`
+    <div class="form-lbl">Tên hoạt động</div>
+    <input class="form-input" id="edit-name" value="${ev.name}">
+    <div class="form-lbl">Thời gian</div>
+    <input class="form-input" id="edit-time" value="${ev.time||''}">
+    <div class="form-lbl">Ghi chú / Phòng</div>
+    <input class="form-input" id="edit-note" value="${ev.note||''}">
+    <div class="form-lbl">Màu sắc</div>
+    <div class="color-row">${c}</div>`;
+  document.getElementById('modal-foot').innerHTML=`
+    <button class="mbtn" style="color:var(--red);border-color:#FECACA;" onclick="deleteEvent(${idx});closeModal()">🗑 Xóa</button>
+    <button class="mbtn" onclick="closeModal()">Hủy</button>
+    <button class="mbtn primary" onclick="saveEdit(${idx})">Lưu</button>`;
+  let editColorSel = ev.colorIdx;
+  window._editColorSel = editColorSel;
+  document.getElementById('modal').classList.add('open');
+}
+
+function editColor(i,el){
+  window._editColorSel=i;
+  document.querySelectorAll('#modal-body .c-dot').forEach(d=>d.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function saveEdit(idx){
+  pushHistory();
+  events[idx].name = document.getElementById('edit-name').value.trim()||events[idx].name;
+  events[idx].time = document.getElementById('edit-time').value.trim();
+  events[idx].note = document.getElementById('edit-note').value.trim();
+  events[idx].colorIdx = window._editColorSel??events[idx].colorIdx;
+  saveData(); renderAllEvents(); closeModal();
+  showToast('✓ Đã cập nhật');
+}
+
+// ====== DELETE ======
+function deleteEvent(idx){
+  pushHistory();
+  events.splice(idx,1);
+  saveData(); renderAllEvents(); renderStats();
+  showToast('Đã xóa hoạt động');
+}
+
+// ====== DRAG & DROP ======
+document.addEventListener('dragover',e=>e.preventDefault());
+document.addEventListener('drop',e=>{
+  const idx = e.dataTransfer.getData('idx');
+  if(idx==='') return;
+  const slot = e.target.closest('.day-slot');
+  if(!slot) return;
+  e.preventDefault();
+  pushHistory();
+  events[idx].day = parseInt(slot.dataset.day);
+  events[idx].hour = parseInt(slot.dataset.hour);
+  saveData(); renderAllEvents();
+  showToast('✓ Đã di chuyển');
+});
+
+// ====== NOW LINE ======
+function setNowLine(){
+  document.querySelectorAll('.now-line').forEach(e=>e.remove());
+  const now=new Date();
+  const h=now.getHours(); const m=now.getMinutes();
+  if(h<6||h>21) return;
+  const dayOfWeek=now.getDay();
+  const d=(dayOfWeek+6)%7; // 0=Mon
+  const col=document.getElementById('day-col-'+d);
+  if(!col) return;
+  const line=document.createElement('div');
+  line.className='now-line';
+  line.style.top=((h-6)*60+m)+'px';
+  col.appendChild(line);
+}
+
+// ====== COLORS ======
+function renderColors(){
+  const row=document.getElementById('color-row');
+  row.innerHTML='';
+  COLORS_DEF.forEach((c,i)=>{
+    const d=document.createElement('div');
+    d.className='c-dot'+(i===selectedColor?' sel':'');
+    d.style.background=c.hex;
+    d.title=c.name;
+    d.onclick=()=>{ selectedColor=i; renderColors(); };
+    row.appendChild(d);
+  });
+}
+
+// ====== CATEGORIES ======
+function renderCatList(){
+  const list=document.getElementById('cat-list');
+  list.innerHTML='';
+  Object.entries(CAT_MAP).forEach(([id,cat])=>{
+    const count=events.filter(e=>e.cat===id).length;
+    const c=COLORS_DEF.find(x=>x.id===cat.colorId)||COLORS_DEF[0];
+    list.innerHTML+=`<div class="cat-item">
+      <div class="cat-dot" style="background:${c.hex}"></div>
+      <span class="cat-name">${cat.label}</span>
+      <span class="cat-count">${count} hoạt động</span>
+    </div>`;
+  });
+}
+
+function openAddCat(){showToast('Tính năng thêm danh mục tùy chỉnh sẽ sớm có!');}
+
+// ====== STATS ======
+function renderStats(){
+  const total=events.length;
+  const cats=new Set(events.map(e=>e.cat)).size;
+  const dayCount=[0,0,0,0,0,0,0];
+  events.forEach(e=>dayCount[e.day]++);
+  const busiest=dayCount.indexOf(Math.max(...dayCount));
+
+  document.getElementById('stats-grid').innerHTML=`
+    <div class="stat-box"><div class="stat-num" style="color:var(--blue)">${total}</div><div class="stat-lbl">Tổng hoạt động</div></div>
+    <div class="stat-box"><div class="stat-num" style="color:var(--green)">${cats}</div><div class="stat-lbl">Danh mục</div></div>
+    <div class="stat-box"><div class="stat-num" style="color:var(--orange)">${DAY_FULL[(busiest+1)%7]}</div><div class="stat-lbl">Ngày bận nhất</div></div>
+    <div class="stat-box"><div class="stat-num" style="color:var(--purple)">${(total*55/60).toFixed(1)}h</div><div class="stat-lbl">Ước tính giờ/tuần</div></div>`;
+
+  // Bar chart by day
+  const maxD=Math.max(...dayCount,1);
+  document.getElementById('bar-day-rows').innerHTML=DAY_FULL.map((d,i)=>`
+    <div class="bar-row">
+      <span class="bar-label">${d}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.round(dayCount[(i+6)%7]/maxD*100)}%;background:${COLORS_DEF[i%COLORS_DEF.length].hex}"></div></div>
+      <span class="bar-val">${dayCount[(i+6)%7]}</span>
+    </div>`).join('');
+
+  // Bar chart by cat
+  const catEntries=Object.entries(CAT_MAP);
+  const maxC=Math.max(...catEntries.map(([id])=>events.filter(e=>e.cat===id).length),1);
+  document.getElementById('bar-cat-rows').innerHTML=catEntries.map(([id,cat])=>{
+    const cnt=events.filter(e=>e.cat===id).length;
+    const c=COLORS_DEF.find(x=>x.id===cat.colorId)||COLORS_DEF[0];
+    return `<div class="bar-row">
+      <span class="bar-label">${cat.label}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.round(cnt/maxC*100)}%;background:${c.hex}"></div></div>
+      <span class="bar-val">${cnt}</span>
+    </div>`;
+  }).join('');
+
+  renderCatList();
+  renderDayView();
+  renderRemind();
+}
+
+// ====== DAY VIEW ======
+function renderDayView(){
+  const now=new Date();
+  const dayOfWeek=now.getDay();
+  const d=(dayOfWeek+6)%7;
+  document.getElementById('day-view-title').textContent=`${DAY_FULL[(d+1)%7]} — ${now.getDate()}/${now.getMonth()+1}/${now.getFullYear()}`;
+  const todayEvs=events.filter(e=>e.day===d).sort((a,b)=>a.hour-b.hour);
+  const list=document.getElementById('day-event-list');
+  if(todayEvs.length===0){
+    list.innerHTML='<div style="color:var(--gray-400);font-size:14px;text-align:center;padding:40px 0;">Không có hoạt động nào hôm nay 🎉</div>';
+    return;
+  }
+  list.innerHTML=todayEvs.map((ev,i)=>{
+    const c=COLORS_DEF[ev.colorIdx]||COLORS_DEF[0];
+    const icon=(ev.icon||'📅').split(' ')[0];
+    return `<div style="background:${c.bg};border-left:4px solid ${c.hex};border-radius:10px;padding:14px 16px;color:${c.text};">
+      <div style="font-size:15px;font-weight:700;">${icon} ${ev.name}</div>
+      ${ev.time?`<div style="font-size:13px;margin-top:4px;opacity:.8;">🕐 ${ev.time}</div>`:''}
+      ${ev.note?`<div style="font-size:13px;margin-top:2px;opacity:.7;">📍 ${ev.note}</div>`:''}
+      <div style="font-size:12px;margin-top:4px;opacity:.6;">${ev.hour}:00</div>
+    </div>`;
+  }).join('');
+}
+
+// ====== REMIND VIEW ======
+function renderRemind(){
+  const now=new Date();
+  const h=now.getHours();
+  const dayOfWeek=now.getDay();
+  const d=(dayOfWeek+6)%7;
+  const upcoming=events.filter(e=>e.day===d&&e.hour>=h).sort((a,b)=>a.hour-b.hour).slice(0,5);
+  const list=document.getElementById('remind-list');
+  if(upcoming.length===0){
+    list.innerHTML='<div style="color:var(--gray-400);font-size:14px;text-align:center;padding:40px 0;">Không còn hoạt động nào hôm nay 🌙</div>';
+    return;
+  }
+  list.innerHTML=upcoming.map(ev=>{
+    const c=COLORS_DEF[ev.colorIdx]||COLORS_DEF[0];
+    const diff=ev.hour-h;
+    return `<div style="display:flex;align-items:center;gap:12px;background:white;border:1px solid var(--gray-200);border-radius:10px;padding:12px 14px;margin-bottom:8px;">
+      <div style="width:40px;height:40px;border-radius:50%;background:${c.bg};border:2px solid ${c.hex};display:flex;align-items:center;justify-content:center;font-size:18px;">${(ev.icon||'📅').split(' ')[0]}</div>
+      <div style="flex:1;">
+        <div style="font-size:14px;font-weight:700;color:var(--gray-900);">${ev.name}</div>
+        <div style="font-size:12px;color:var(--gray-400);">Lúc ${ev.hour}:00 — còn ${diff} tiếng</div>
+      </div>
+      <div style="font-size:11px;background:${c.bg};color:${c.text};padding:3px 8px;border-radius:10px;font-weight:600;">${diff===0?'Ngay bây giờ':diff+'h nữa'}</div>
+    </div>`;
+  }).join('');
+}
+
+// ====== TEMPLATES ======
+const TEMPLATES = {
+  student:[
+    {name:'Toán Cao Cấp',day:0,hour:7,time:'07:00–08:45',icon:'📖 Học bài',cat:'hocbai',note:'B2.01',colorIdx:0},
+    {name:'Lập trình Python',day:0,hour:9,time:'09:00–10:45',icon:'💻 Máy tính',cat:'hocbai',note:'Phòng máy A',colorIdx:6},
+    {name:'Vật lý đại cương',day:1,hour:7,time:'07:00–08:45',icon:'🔬 Thí nghiệm',cat:'hocbai',note:'B3.05',colorIdx:4},
+    {name:'Tiếng Anh',day:2,hour:13,time:'13:00–14:45',icon:'🌐 Ngoại ngữ',cat:'hocbai',note:'B1.02',colorIdx:2},
+    {name:'Thể dục',day:3,hour:7,time:'07:00–08:45',icon:'🏋 Thể dục',cat:'theducthe',note:'Sân vận động',colorIdx:1},
+    {name:'CTDL & Giải thuật',day:4,hour:9,time:'09:00–10:45',icon:'💻 Máy tính',cat:'hocbai',note:'Phòng máy B',colorIdx:0},
+    {name:'Ôn tập cuối tuần',day:5,hour:8,time:'08:00–11:00',icon:'📝 Bài tập',cat:'hocbai',note:'Thư viện',colorIdx:3},
+  ],
+  dev:[
+    {name:'Code dự án',day:0,hour:8,time:'08:00–12:00',icon:'🚀 Dự án',cat:'congviec',note:'Remote',colorIdx:6},
+    {name:'Review PR',day:1,hour:9,time:'09:00–10:00',icon:'👥 Nhóm',cat:'congviec',note:'Họp online',colorIdx:0},
+    {name:'Học React',day:2,hour:14,time:'14:00–16:00',icon:'💻 Máy tính',cat:'hocbai',note:'Udemy',colorIdx:4},
+    {name:'Side project',day:4,hour:20,time:'20:00–22:00',icon:'🚀 Dự án',cat:'congviec',note:'Cá nhân',colorIdx:2},
+    {name:'Tech meetup',day:5,hour:18,time:'18:00–21:00',icon:'👥 Nhóm',cat:'giaitri',note:'Co-working',colorIdx:1},
+  ],
+  fitness:[
+    {name:'Gym Ngực & Vai',day:0,hour:6,time:'06:00–07:30',icon:'🏋 Thể dục',cat:'theducthe',note:'Gym ABC',colorIdx:1},
+    {name:'Cardio 5km',day:1,hour:6,time:'06:00–07:00',icon:'🏋 Thể dục',cat:'theducthe',note:'Công viên',colorIdx:3},
+    {name:'Gym Lưng & Tay',day:2,hour:6,time:'06:00–07:30',icon:'🏋 Thể dục',cat:'theducthe',note:'Gym ABC',colorIdx:1},
+    {name:'Yoga & Giãn cơ',day:3,hour:7,time:'07:00–08:00',icon:'🏋 Thể dục',cat:'theducthe',note:'Nhà',colorIdx:6},
+    {name:'Gym Chân',day:4,hour:6,time:'06:00–07:30',icon:'🏋 Thể dục',cat:'theducthe',note:'Gym ABC',colorIdx:1},
+    {name:'Đạp xe',day:5,hour:6,time:'06:00–07:30',icon:'🏋 Thể dục',cat:'theducthe',note:'Ven biển',colorIdx:0},
+    {name:'Nghỉ ngơi',day:6,hour:8,time:'08:00–10:00',icon:'😴 Nghỉ ngơi',cat:'canhan',note:'Hồi phục',colorIdx:5},
+  ],
+  clear:[]
+};
+
+function loadTemplate(name){
+  if(!confirm(name==='clear'?'Xóa tất cả?':'Tải mẫu "'+(name==='student'?'Học sinh':name==='dev'?'Lập trình':'Fitness')+'"? Dữ liệu hiện tại sẽ bị thay thế.')) return;
+  pushHistory();
+  events = TEMPLATES[name].map(e=>({...e,id:Date.now()+Math.random()}));
+  saveData(); renderAllEvents(); renderStats();
+  showToast(name==='clear'?'Đã xóa tất cả':'✓ Đã tải mẫu');
+}
+
+// ====== SEARCH FILTER ======
+function filterEvents(){renderAllEvents();}
+
+// ====== HISTORY ======
+function pushHistory(){
+  history = history.slice(0,historyIdx+1);
+  history.push(JSON.stringify(events));
+  historyIdx=history.length-1;
+}
+function undo(){
+  if(historyIdx<=0){showToast('Không còn gì để hoàn tác');return;}
+  historyIdx--;
+  events=JSON.parse(history[historyIdx]);
+  saveData();renderAllEvents();renderStats();showToast('Đã hoàn tác');
+}
+function redo(){
+  if(historyIdx>=history.length-1){showToast('Không còn gì để làm lại');return;}
+  historyIdx++;
+  events=JSON.parse(history[historyIdx]);
+  saveData();renderAllEvents();renderStats();showToast('Đã làm lại');
+}
+
+// ====== POMODORO ======
+function togglePomo(){
+  if(pomoRunning){
+    clearInterval(pomoInterval); pomoRunning=false;
+    document.getElementById('pomo-btn').textContent='▶ Tiếp tục';
+    document.getElementById('pomo-btn').className='pomo-btn start';
+  } else {
+    pomoRunning=true;
+    document.getElementById('pomo-btn').textContent='⏸ Dừng';
+    document.getElementById('pomo-label').textContent='Đang tập trung...';
+    pomoInterval=setInterval(()=>{
+      pomoSeconds--;
+      updatePomoDisplay();
+      if(pomoSeconds<=0){
+        clearInterval(pomoInterval); pomoRunning=false;
+        pomoSession++; pomoSeconds=5*60;
+        document.getElementById('pomo-label').textContent=`Phiên ${pomoSession} hoàn thành! Nghỉ 5 phút.`;
+        document.getElementById('pomo-btn').textContent='▶ Tiếp tục';
+        updatePomoSessions();
+        if(pomoSession%4===0) pomoSeconds=25*60;
+      }
+    },1000);
+  }
+}
+function resetPomo(){
+  clearInterval(pomoInterval); pomoRunning=false;
+  pomoSeconds=25*60; pomoSession=0;
+  updatePomoDisplay();
+  document.getElementById('pomo-btn').textContent='▶ Bắt đầu';
+  document.getElementById('pomo-label').textContent='Sẵn sàng tập trung';
+  updatePomoSessions();
+}
+function updatePomoDisplay(){
+  const m=Math.floor(pomoSeconds/60); const s=pomoSeconds%60;
+  document.getElementById('pomo-display').textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+function updatePomoSessions(){
+  const dots=document.querySelectorAll('.pomo-dot');
+  dots.forEach((d,i)=>d.classList.toggle('done',i<pomoSession%4));
+}
+
+// ====== MUSIC PLAYER ======
+const MUSIC_TRACKS = {
+  lofi:  { name:'Lo-fi Hip Hop – Study Beats', sub:'Nhạc nền học bài nhẹ nhàng', icon:'☕', url:'https://www.youtube.com/embed/jfKfPfyJRdk?autoplay=1&controls=0&loop=1' },
+  nature:{ name:'Tiếng chim & rừng xanh', sub:'Thiên nhiên thư giãn', icon:'🌿', url:'https://www.youtube.com/embed/1ZYbU82GVz4?autoplay=1&controls=0&loop=1' },
+  rain:  { name:'Mưa rơi nhẹ – Rain Sounds', sub:'Tập trung sâu trong tiếng mưa', icon:'🌧', url:'https://www.youtube.com/embed/mPZkdNFkNps?autoplay=1&controls=0&loop=1' },
+  white: { name:'White Noise – Deep Focus', sub:'Loại bỏ tiếng ồn xung quanh', icon:'🌀', url:'https://www.youtube.com/embed/nMfPqeZjc2c?autoplay=1&controls=0&loop=1' },
+};
+let musicPlaying = false;
+let currentMusicType = 'lofi';
+let musicFrame = null;
+
+function selectMusic(type, el){
+  currentMusicType = type;
+  document.querySelectorAll('.music-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  const t = MUSIC_TRACKS[type];
+  document.getElementById('music-icon').textContent = t.icon;
+  document.getElementById('music-name').textContent = t.name;
+  document.getElementById('music-sub').textContent = t.sub;
+  if(musicPlaying){ stopMusic(); startMusic(); }
+}
+
+function toggleMusic(){
+  if(musicPlaying) stopMusic(); else startMusic();
+}
+
+function startMusic(){
+  musicPlaying = true;
+  document.getElementById('music-play-btn').textContent = '⏸';
+  document.getElementById('music-play-btn').style.background = '#DC2626';
+  document.getElementById('music-viz').style.display = 'flex';
+  // embed YouTube in hidden iframe for audio
+  if(musicFrame) musicFrame.remove();
+  musicFrame = document.createElement('iframe');
+  musicFrame.style.cssText = 'position:fixed;bottom:-100px;left:-100px;width:1px;height:1px;opacity:0;pointer-events:none;';
+  musicFrame.allow = 'autoplay';
+  musicFrame.src = MUSIC_TRACKS[currentMusicType].url;
+  document.body.appendChild(musicFrame);
+  showToast('🎵 Đang phát: ' + MUSIC_TRACKS[currentMusicType].name);
+}
+
+function stopMusic(){
+  musicPlaying = false;
+  document.getElementById('music-play-btn').textContent = '▶';
+  document.getElementById('music-play-btn').style.background = 'var(--blue)';
+  document.getElementById('music-viz').style.display = 'none';
+  if(musicFrame){ musicFrame.remove(); musicFrame = null; }
+}
+
+function setVolume(val){
+  document.getElementById('vol-label').textContent = val + '%';
+  // Note: cross-origin iframe volume cannot be set via JS for security reasons.
+  // Volume control works when using Web Audio API or local audio files.
+  if(val == 0) stopMusic();
+}
+
+// ====== SECTIONS ======
+function toggleSection(id){
+  sectionStates[id]=!sectionStates[id];
+  const body=document.getElementById('sec-'+id+'-body');
+  const arrow=document.getElementById('sec-'+id+'-arrow');
+  if(body){ body.style.display=sectionStates[id]?'':'none'; }
+  if(arrow){ arrow.style.transform=sectionStates[id]?'':'rotate(-90deg)'; }
+}
+
+// ====== VIEWS ======
+function switchView(v,btn){
+  ['week','day','stats','remind'].forEach(n=>{
+    const el=document.getElementById('view-'+n);
+    if(el) el.style.display=(n===v?(n==='stats'?'flex':'block'):'none');
+  });
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  if(v==='stats') renderStats();
+}
+
+// ====== UTILS ======
+function saveData(){
+  localStorage.setItem('ssp_events',JSON.stringify(events));
+  if (window.syncEventsToCloud) window.syncEventsToCloud(); // đẩy lên Firestore nếu đang đăng nhập
+}
+function loadNote(){ document.getElementById('quick-note').value=localStorage.getItem('ssp_note')||''; }
+function clearAll(){ if(!confirm('Xóa tất cả?')) return; pushHistory(); events=[]; saveData(); renderAllEvents(); renderStats(); showToast('Đã xóa tất cả'); }
+function showToast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2500); }
+function closeModal(){ document.getElementById('modal').classList.remove('open'); }
+function toggleDark(){ document.body.style.filter=document.body.style.filter?'':'invert(1) hue-rotate(180deg)'; }
+
+function updateStreak(){
+  const last=localStorage.getItem('ssp_last');
+  const today=new Date().toDateString();
+  let streak=parseInt(localStorage.getItem('ssp_streak')||'0');
+  if(last!==today && events.length>0){ streak++; localStorage.setItem('ssp_streak',streak); localStorage.setItem('ssp_last',today); }
+  document.getElementById('streak-num').textContent=streak;
+}
+
+function exportData(){
+  const blob=new Blob([JSON.stringify({events,version:1},null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='tkb-backup.json'; a.click();
+  showToast('✓ Đã xuất file backup');
+}
+
+function importData(){
+  const input=document.createElement('input'); input.type='file'; input.accept='.json';
+  input.onchange=e=>{
+    const file=e.target.files[0]; if(!file) return;
+    const reader=new FileReader();
+    reader.onload=ev=>{ try{ const d=JSON.parse(ev.target.result); pushHistory(); events=d.events||[]; saveData(); renderAllEvents(); renderStats(); showToast('✓ Đã nhập dữ liệu'); }catch(e){ showToast('Lỗi file!'); } };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+function shareSchedule(){
+  const text='Thời khóa biểu của tôi có '+events.length+' hoạt động. Xem tại: '+window.location.href;
+  navigator.clipboard.writeText(text).then(()=>showToast('✓ Đã sao chép link chia sẻ'));
+}
+
+function saveSnapshot(){ window.print(); }
+init();
+</script>
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        // GIỮ NGUYÊN CẤU HÌNH CỦA BẠN Ở ĐÂY
+        apiKey: "AIzaSyAgd_qsOACOALbBM2vkfcDZzhc0-4dscCM",
+        authDomain: "app-thoi-khoa-bieu.firebaseapp.com",
+        projectId: "app-thoi-khoa-bieu",
+        storageBucket: "app-thoi-khoa-bieu.firebasestorage.app",
+        messagingSenderId: "990355516161",
+        appId: "1:990355516161:web:38f0fbae006b388618c900"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
+    const db = getFirestore(app);
+
+    let currentUser = null;     // tài khoản đang đăng nhập
+    let isLoadingCloud = false; // cờ chặn vòng lặp khi đang tải dữ liệu xuống
+
+    // Các phần tử HTML
+    const loginBtn = document.getElementById('nut-dang-nhap');
+    const logoutBtn = document.getElementById('nut-dang-xuat');
+    const userInfo = document.getElementById('vung-thong-tin');
+    const nameDisplay = document.getElementById('ten-nguoi-dung');
+
+    // Đẩy dữ liệu (events) lên Firestore — được saveData() gọi mỗi khi có thay đổi
+    window.syncEventsToCloud = function(){
+        if (!currentUser || isLoadingCloud) return; // chưa đăng nhập, hoặc đang trong lúc tải xuống thì khỏi đẩy lên
+        setDoc(doc(db, 'users', currentUser.uid), {
+            events: events,
+            updatedAt: Date.now()
+        }).catch(err => console.error('Lỗi đồng bộ lên đám mây:', err));
+    };
+
+    // Tải dữ liệu của tài khoản từ Firestore về
+    async function loadEventsFromCloud(user){
+        isLoadingCloud = true;
+        try {
+            const snap = await getDoc(doc(db, 'users', user.uid));
+            if (snap.exists() && Array.isArray(snap.data().events)) {
+                events = snap.data().events; // có dữ liệu cũ trên đám mây -> dùng nó
+            } else {
+                // Tài khoản này đăng nhập lần đầu, chưa có gì trên đám mây
+                // -> lấy lịch hiện có trên máy (nếu có) làm bản khởi đầu, đẩy lên luôn
+                await setDoc(doc(db, 'users', user.uid), { events, updatedAt: Date.now() });
+            }
+            localStorage.setItem('ssp_events', JSON.stringify(events));
+            renderAllEvents();
+            renderStats();
+            updateStreak();
+            showToast('☁️ Đã tải thời khóa biểu của ' + user.displayName);
+        } catch(err) {
+            console.error('Lỗi tải dữ liệu từ đám mây:', err);
+            showToast('⚠️ Không tải được dữ liệu đám mây');
+        } finally {
+            isLoadingCloud = false;
+        }
+    }
+
+    // 1. Khi bấm nút đăng nhập
+    loginBtn.addEventListener('click', () => {
+        signInWithPopup(auth, provider).catch((error) => alert("Lỗi: " + error.message));
+    });
+
+    // 2. Khi bấm nút đăng xuất
+    logoutBtn.addEventListener('click', () => {
+        signOut(auth).catch((error) => alert("Lỗi đăng xuất!"));
+    });
+
+    // 3. TỰ ĐỘNG CẬP NHẬT GIAO DIỆN + ĐỒNG BỘ DỮ LIỆU (Quan trọng nhất)
+    onAuthStateChanged(auth, (user) => {
+        if (user) {
+            // Nếu đã đăng nhập: Ẩn nút đăng nhập, hiện tên + nút đăng xuất
+            currentUser = user;
+            loginBtn.style.display = 'none';
+            userInfo.style.display = 'block';
+            nameDisplay.innerText = "Chào " + user.displayName;
+            loadEventsFromCloud(user); // tải lịch riêng của tài khoản này về
+        } else {
+            // Nếu chưa đăng nhập: Hiện nút đăng nhập, ẩn phần thông tin
+            const wasLoggedIn = !!currentUser;
+            currentUser = null;
+            loginBtn.style.display = 'block';
+            userInfo.style.display = 'none';
+            if (wasLoggedIn) {
+                // Vừa đăng xuất -> không hiện lịch của tài khoản đó nữa, tránh nhầm là bản nháp
+                events = [];
+                renderAllEvents();
+                renderStats();
+                updateStreak();
+                showToast('Đã đăng xuất. Đăng nhập lại để xem lịch của bạn.');
+            }
+        }
+    });
+</script>
+</body>
+</html>
